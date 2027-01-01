@@ -31,6 +31,21 @@ public class Logger
   // maximale Groesse des Log-Puffers (Zeilen-Anzahl)
   private final static int BUFFER_SIZE = 200;
 
+  // StandardGroesse der Logger-Warteschlange (Zeilen-Anzahl),
+  // unabhaengig von Queue.CAPACITY_MAX
+  private final static int DEFAULT_LOG_QUEUE_LIMIT = 500;
+
+  /**
+   * Name der System-Property fuer das Limit der Logger-Warteschlange.
+   *
+   * <p>Beispiel:</p>
+   * <pre>{@code
+   * -Djameica.system.log.queue.size=750
+   * }</pre>
+   */
+  private final static String LOG_QUEUE_LIMIT_PROPERTY = "jameica.system.log.queue.size";
+  private final static int LOG_QUEUE_LIMIT = getLogQueueLimit();
+
 	// Die Liste der Log-Targets
 	private static ArrayList targets = new ArrayList();
 
@@ -47,6 +62,30 @@ public class Logger
 		lt = new LoggerThread("Logger-Thread");
 		lt.start();
 	}
+
+  /**
+   * Liest das Limit der Logger-Warteschlange aus der System-Property.
+   *
+   * @return das konfigurierte Limit; bei fehlender oder ungueltiger Property 500
+   */
+  private static int getLogQueueLimit()
+  {
+    String value = System.getProperty(LOG_QUEUE_LIMIT_PROPERTY);
+    if (value == null)
+      return DEFAULT_LOG_QUEUE_LIMIT;
+
+    try
+    {
+      int limit = Integer.parseInt(value);
+      if (limit > 0)
+        return limit;
+    }
+    catch (NumberFormatException e)
+    {
+    }
+
+    return DEFAULT_LOG_QUEUE_LIMIT;
+  }
   
 	/**
 	 * Fuegt der Liste der Ausgabe-Targets ein weiteres hinzu.
@@ -311,7 +350,7 @@ public class Logger
   private static class LoggerThread extends Thread
   {
   	
-  	private Queue messages = new Queue(Queue.CAPACITY_MAX / 2);
+	private Queue messages = new Queue(LOG_QUEUE_LIMIT, false);
   	
   	private boolean quit = false;
   	private boolean finished = false;

@@ -43,7 +43,26 @@ public class Queue
    */
   public Queue(int capacity)
   {
-  	if (capacity >= CAPACITY_MIN && capacity <= CAPACITY_MAX)
+    this(capacity, true);
+  }
+
+  /**
+   * Erzeugt eine Queue mit der angegebenen Kapazitaet.
+   *
+   * @param capacity maximale Kapazitaet, die die Queue haben soll.
+   * @param useGlobalCapacityLimits {@code true}, wenn die globalen Grenzen
+   *        {@link #CAPACITY_MIN} und {@link #CAPACITY_MAX} applied werden sollen;
+   *        {@code false} fuer ein ausdruecklich angegebenes Limit, das von diesen
+   *        globalen Grenzen unabhaengig ist.
+   *
+   * <p>Beispiel fuer ein festes Limit unabhaengig von {@link #CAPACITY_MAX}:</p>
+   * <pre>{@code
+   * Queue queue = new Queue(500, false);
+   * }</pre>
+   */
+  public Queue(int capacity, boolean useGlobalCapacityLimits)
+  {
+	if (capacity > 0 && (!useGlobalCapacityLimits || (capacity >= CAPACITY_MIN && capacity <= CAPACITY_MAX)))
   		this.capacity = capacity;
   	v = new Vector(this.capacity);
   }
